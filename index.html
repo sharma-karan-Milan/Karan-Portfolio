@@ -1,0 +1,608 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karan Sharma — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --sand:#F5F0E8;--sand-dark:#EDE7D9;--sand-deep:#E0D8C8;
+  --stone:#2C2825;--stone-mid:#5A5450;--stone-light:#9A9390;
+  --terracotta:#C4724A;--terra-light:#D9956F;--terra-pale:#F2E4DA;
+  --white:#FFFFFF;--border:#E0D8C8;
+}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--sand);color:var(--stone);line-height:1.6;overflow-x:hidden;}
+#edit-bar{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--stone);color:white;display:flex;align-items:center;justify-content:space-between;padding:0.6rem 2rem;font-size:0.78rem;box-shadow:0 2px 12px rgba(0,0,0,0.3);}
+#edit-bar .eb-left{display:flex;align-items:center;gap:1rem;}
+#edit-bar .eb-badge{background:var(--terracotta);color:white;padding:0.2rem 0.6rem;font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;}
+#edit-bar .eb-hint{color:rgba(255,255,255,0.5);font-size:0.72rem;}
+#edit-bar .eb-right{display:flex;gap:0.75rem;}
+.eb-btn{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:white;padding:0.35rem 0.9rem;font-size:0.72rem;font-weight:500;cursor:pointer;letter-spacing:0.06em;transition:background 0.15s;}
+.eb-btn:hover{background:rgba(255,255,255,0.2);}
+.eb-btn.primary{background:var(--terracotta);border-color:var(--terracotta);}
+.eb-btn.primary:hover{background:var(--terra-light);}
+body.editing [data-edit]{outline:2px dashed rgba(196,114,74,0.4);outline-offset:2px;cursor:text;transition:outline 0.15s;}
+body.editing [data-edit]:hover{outline:2px solid var(--terracotta);}
+body.editing [data-edit]:focus{outline:2px solid var(--terracotta);background:rgba(196,114,74,0.04);}
+body.editing .project-card{position:relative;}
+.delete-card{display:none;position:absolute;top:0.5rem;right:0.5rem;z-index:10;background:var(--stone);color:white;border:none;padding:0.25rem 0.5rem;font-size:0.65rem;cursor:pointer;letter-spacing:0.06em;}
+body.editing .delete-card{display:block;}
+.delete-card:hover{background:#c0392b;}
+#save-status{position:fixed;bottom:1.5rem;right:1.5rem;z-index:300;padding:0.6rem 1.2rem;background:var(--stone);color:white;font-size:0.72rem;letter-spacing:0.06em;opacity:0;transition:opacity 0.3s;pointer-events:none;}
+#save-status.show{opacity:1;}
+.img-edit-btn{display:none;position:absolute;bottom:0.5rem;left:0.5rem;z-index:10;background:rgba(44,40,37,0.85);color:white;border:none;padding:0.3rem 0.7rem;font-size:0.65rem;cursor:pointer;letter-spacing:0.06em;}
+body.editing .img-edit-btn{display:block;}
+.img-edit-btn:hover{background:var(--terracotta);}
+#url-modal{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.6);align-items:center;justify-content:center;}
+#url-modal.open{display:flex;}
+.url-modal-inner{background:white;padding:2rem;min-width:400px;max-width:580px;width:90%;}
+.url-modal-inner h3{font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin-bottom:1rem;color:var(--stone);}
+.url-modal-inner input{width:100%;border:1px solid var(--border);padding:0.75rem;font-size:0.88rem;margin-bottom:1rem;font-family:'DM Sans',sans-serif;}
+.url-modal-actions{display:flex;gap:0.75rem;justify-content:flex-end;}
+nav{position:fixed;top:36px;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:1.2rem 5rem;background:rgba(245,240,232,0.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700;color:var(--terracotta);letter-spacing:0.02em;}
+.nav-links{display:flex;gap:2.5rem;list-style:none;}
+.nav-links a{font-size:0.78rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--stone-mid);text-decoration:none;transition:color 0.2s;}
+.nav-links a:hover{color:var(--terracotta);}
+.hero{min-height:100vh;display:grid;grid-template-columns:1.1fr 0.9fr;padding:9.5rem 5rem 5rem;gap:4rem;align-items:center;background:var(--white);position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:0;right:0;bottom:0;width:42%;background:var(--sand);clip-path:polygon(8% 0,100% 0,100% 100%,0 100%);}
+.hero-left{position:relative;z-index:1;}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:0.6rem;font-size:0.7rem;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--terracotta);margin-bottom:1.75rem;}
+.hero-eyebrow::before{content:'';display:block;width:28px;height:1px;background:var(--terracotta);}
+.hero-name{font-family:'Cormorant Garamond',serif;font-size:clamp(3.5rem,6vw,5.8rem);font-weight:700;line-height:0.95;letter-spacing:-0.02em;color:var(--stone);margin-bottom:1.5rem;}
+.hero-name em{font-style:italic;color:var(--terracotta);}
+.hero-desc{font-size:1rem;color:var(--stone-mid);max-width:430px;line-height:1.8;margin-bottom:2.25rem;}
+.hero-ctas{display:flex;gap:1rem;flex-wrap:wrap;}
+.btn-primary{background:var(--terracotta);color:var(--white);font-family:'DM Sans',sans-serif;font-size:0.78rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;padding:0.9rem 2rem;border:none;cursor:pointer;text-decoration:none;display:inline-block;transition:background 0.2s,transform 0.15s;}
+.btn-primary:hover{background:var(--terra-light);transform:translateY(-1px);}
+.btn-ghost{background:transparent;color:var(--stone);font-family:'DM Sans',sans-serif;font-size:0.78rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;padding:0.9rem 2rem;border:1.5px solid var(--border);cursor:pointer;text-decoration:none;display:inline-block;transition:border-color 0.2s,color 0.2s,transform 0.15s;}
+.btn-ghost:hover{border-color:var(--terracotta);color:var(--terracotta);transform:translateY(-1px);}
+.hero-right{position:relative;z-index:1;display:flex;flex-direction:column;}
+.hero-photo-frame{width:100%;aspect-ratio:3/4;max-height:520px;background:var(--sand-dark);overflow:hidden;position:relative;border:1px solid var(--border);}
+.hero-photo-frame img{width:100%;height:100%;object-fit:cover;}
+.hero-photo-caption{padding:1.25rem 1.5rem;background:var(--white);border:1px solid var(--border);border-top:none;display:flex;justify-content:space-between;align-items:center;}
+.hpc-left .hpc-name{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;color:var(--stone);}
+.hpc-left .hpc-sub{font-size:0.72rem;color:var(--stone-light);letter-spacing:0.05em;}
+.hpc-badge{background:var(--terra-pale);color:var(--terracotta);font-size:0.65rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;padding:0.35rem 0.85rem;}
+.stats-strip{background:var(--terracotta);display:grid;grid-template-columns:repeat(4,1fr);}
+.stat-block{padding:2.5rem 2rem;border-right:1px solid rgba(255,255,255,0.15);display:flex;flex-direction:column;gap:0.3rem;}
+.stat-block:last-child{border-right:none;}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:3rem;font-weight:700;color:var(--white);line-height:1;}
+.stat-lbl{font-size:0.75rem;color:rgba(255,255,255,0.7);line-height:1.5;max-width:130px;}
+section{padding:6rem 5rem;}
+.section-eyebrow{display:inline-flex;align-items:center;gap:0.6rem;font-size:0.68rem;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--terracotta);margin-bottom:1rem;}
+.section-eyebrow::before{content:'';display:block;width:22px;height:1px;background:var(--terracotta);}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);font-weight:700;line-height:1.1;letter-spacing:-0.01em;color:var(--stone);margin-bottom:0.75rem;}
+.section-sub{font-size:0.95rem;color:var(--stone-mid);max-width:540px;line-height:1.8;margin-bottom:3.5rem;}
+#about{background:var(--white);}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start;}
+.about-text p{font-size:0.97rem;color:var(--stone-mid);line-height:1.85;margin-bottom:1.2rem;}
+.about-text p strong{color:var(--stone);font-weight:600;}
+.info-list{display:flex;flex-direction:column;}
+.info-row{display:grid;grid-template-columns:120px 1fr;padding:1rem 0;border-bottom:1px solid var(--border);gap:1rem;align-items:baseline;}
+.info-row:first-child{border-top:1px solid var(--border);}
+.info-key{font-size:0.68rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:var(--stone-light);}
+.info-val{font-size:0.9rem;color:var(--stone);}
+#projects{background:var(--sand);}
+.projects-intro-row{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:3.5rem;flex-wrap:wrap;gap:1rem;}
+.projects-intro-row .section-sub{margin-bottom:0;}
+.projects-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+.project-card{background:var(--white);border:1px solid var(--border);overflow:hidden;transition:transform 0.3s,box-shadow 0.3s;position:relative;}
+.project-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(44,40,37,0.08);}
+.project-img{width:100%;height:220px;overflow:hidden;position:relative;background:var(--sand-dark);}
+.project-img img{width:100%;height:100%;object-fit:cover;transition:transform 0.5s;}
+.project-card:hover .project-img img{transform:scale(1.04);}
+.project-img-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(44,40,37,0.5) 0%,transparent 50%);display:flex;align-items:flex-end;padding:1.25rem;}
+.project-tag{font-size:0.62rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;background:var(--terracotta);color:var(--white);padding:0.3rem 0.7rem;}
+.project-body{padding:1.75rem;}
+.project-client{font-size:0.68rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--stone-light);margin-bottom:0.4rem;}
+.project-title{font-family:'Cormorant Garamond',serif;font-size:1.45rem;font-weight:700;line-height:1.2;color:var(--stone);margin-bottom:0.75rem;}
+.project-desc{font-size:0.85rem;color:var(--stone-mid);line-height:1.7;margin-bottom:1.25rem;}
+.project-outcomes{display:flex;flex-direction:column;gap:0.4rem;padding-top:1rem;border-top:1px solid var(--border);}
+.outcome{display:flex;align-items:flex-start;gap:0.55rem;font-size:0.8rem;color:var(--stone-mid);line-height:1.5;}
+.outcome-dot{width:6px;height:6px;border-radius:50%;background:var(--terracotta);flex-shrink:0;margin-top:0.4em;}
+.project-card.wide{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;}
+.project-card.wide .project-img{height:100%;min-height:300px;}
+.project-card.wide .project-body{padding:2.5rem;}
+#skills{background:var(--white);}
+.skills-outer{display:grid;grid-template-columns:280px 1fr;gap:5rem;align-items:start;}
+.skills-intro p{font-size:0.93rem;color:var(--stone-mid);line-height:1.8;margin-bottom:1rem;}
+.skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+.skill-card{background:var(--sand);padding:1.75rem;border:1px solid var(--border);}
+.skill-cat-title{font-size:0.68rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--terracotta);margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border);}
+.skill-list{list-style:none;display:flex;flex-direction:column;gap:0.55rem;}
+.skill-list li{font-size:0.83rem;color:var(--stone-mid);display:flex;align-items:center;gap:0.5rem;}
+.skill-list li::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--terracotta);flex-shrink:0;}
+#thesis{background:var(--sand);}
+.thesis-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;}
+.thesis-img-wrap{position:relative;}
+.thesis-img{width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--border);display:block;}
+.thesis-badge{position:absolute;bottom:-1rem;right:-1rem;background:var(--terracotta);color:var(--white);padding:1.25rem 1.5rem;font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:700;line-height:1.2;text-align:center;min-width:130px;}
+.thesis-badge span{display:block;font-size:0.65rem;font-family:'DM Sans',sans-serif;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;opacity:0.8;margin-top:0.25rem;}
+.thesis-content p{font-size:0.95rem;color:var(--stone-mid);line-height:1.8;margin-bottom:1rem;}
+.thesis-sectors{display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.5rem;}
+.sector-chip{font-size:0.7rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;border:1.5px solid var(--terracotta);color:var(--terracotta);padding:0.35rem 0.85rem;}
+.thesis-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border);}
+.tmeta{display:flex;flex-direction:column;gap:0.2rem;}
+.tmeta-label{font-size:0.65rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:var(--stone-light);}
+.tmeta-value{font-size:0.88rem;color:var(--stone);font-weight:500;}
+#languages{background:var(--white);padding:3.5rem 5rem;border-top:1px solid var(--border);}
+.lang-row{display:flex;flex-wrap:wrap;}
+.lang-item{display:flex;flex-direction:column;gap:0.25rem;padding:1.5rem 2.5rem;border-right:1px solid var(--border);}
+.lang-item:first-child{padding-left:0;}
+.lang-flag{font-size:1.6rem;margin-bottom:0.25rem;}
+.lang-name{font-size:0.9rem;font-weight:600;color:var(--stone);}
+.lang-level{font-size:0.72rem;color:var(--stone-light);letter-spacing:0.04em;}
+#contact{background:var(--stone);text-align:center;padding:8rem 5rem;}
+#contact .section-eyebrow{color:var(--terra-light);}
+#contact .section-eyebrow::before{background:var(--terra-light);}
+#contact .section-title{color:var(--white);}
+#contact .section-sub{color:rgba(245,240,232,0.6);margin:0 auto 3rem;}
+.contact-grid{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;}
+.contact-card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);padding:1.5rem 2rem;display:flex;flex-direction:column;gap:0.3rem;text-align:left;text-decoration:none;min-width:200px;transition:background 0.2s,border-color 0.2s;}
+.contact-card:hover{background:rgba(196,114,74,0.15);border-color:var(--terra-light);}
+.cc-label{font-size:0.65rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:var(--terra-light);}
+.cc-value{font-size:0.88rem;color:rgba(245,240,232,0.85);}
+footer{background:var(--stone);padding:1.75rem 5rem;display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,0.08);}
+footer p{font-size:0.75rem;color:rgba(245,240,232,0.3);letter-spacing:0.05em;}
+.footer-logo{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:700;color:rgba(196,114,74,0.6);}
+.fade-up{opacity:0;transform:translateY(28px);transition:opacity 0.7s ease,transform 0.7s ease;}
+.fade-up.in{opacity:1;transform:translateY(0);}
+/* Logo image card style */
+.project-logo-bg{width:100%;height:220px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;}
+.project-logo-bg img{max-width:60%;max-height:60%;object-fit:contain;}
+@media(max-width:960px){
+  nav{padding:1rem 1.5rem;top:36px;}
+  .nav-links{display:none;}
+  .hero{grid-template-columns:1fr;padding:9rem 1.5rem 4rem;min-height:auto;}
+  .hero::before{display:none;}
+  .stats-strip{grid-template-columns:repeat(2,1fr);}
+  section{padding:4rem 1.5rem;}
+  .about-grid,.thesis-grid,.skills-outer{grid-template-columns:1fr;gap:2.5rem;}
+  .projects-grid{grid-template-columns:1fr;}
+  .project-card.wide{grid-column:auto;display:block;}
+  .project-card.wide .project-img{height:220px;}
+  .skills-grid{grid-template-columns:1fr 1fr;}
+  #languages{padding:3rem 1.5rem;}
+  #contact{padding:5rem 1.5rem;}
+  footer{padding:1.5rem;flex-direction:column;gap:0.5rem;text-align:center;}
+}
+@media(max-width:540px){
+  .stats-strip{grid-template-columns:1fr 1fr;}
+  .skills-grid{grid-template-columns:1fr;}
+  .thesis-meta{grid-template-columns:1fr 1fr;}
+  .hero-photo-frame{max-height:360px;}
+}
+</style>
+</head>
+<body>
+
+<div id="edit-bar">
+  <div class="eb-left">
+    <span class="eb-badge">Editor</span>
+    <span class="eb-hint" id="edit-hint">Click "Edit Mode" to start editing</span>
+  </div>
+  <div class="eb-right">
+    <button class="eb-btn" id="toggle-edit">Edit Mode</button>
+    <button class="eb-btn primary" id="save-btn">Save Changes</button>
+    <button class="eb-btn" id="export-btn">Export HTML</button>
+  </div>
+</div>
+
+<div id="save-status">Changes saved</div>
+
+<div id="url-modal">
+  <div class="url-modal-inner">
+    <h3>Change Image</h3>
+    <input type="text" id="url-input" placeholder="Paste image URL here...">
+    <div class="url-modal-actions">
+      <button class="eb-btn" id="url-cancel">Cancel</button>
+      <button class="eb-btn primary" id="url-confirm">Apply</button>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <div class="nav-logo" data-edit contenteditable="false">KS</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#thesis">Research</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow" data-edit contenteditable="false">MSc Management Engineering · Polimi Milan</div>
+    <h1 class="hero-name" data-edit contenteditable="false">Karan<br><em>Sharma</em></h1>
+    <p class="hero-desc" data-edit contenteditable="false">Milan-based management engineer bridging strategy, operations and innovation — with hands-on experience across logistics, business development and consulting on both sides of the India–Italy corridor.</p>
+    <div class="hero-ctas">
+      <a href="#projects" class="btn-primary">View Projects</a>
+      <a href="#contact" class="btn-ghost">Get in Touch</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-photo-frame" style="position:relative;">
+      <img data-img-id="hero-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80&fit=crop&crop=faces" alt="Karan Sharma" onerror="this.style.display='none'">
+      <button class="img-edit-btn" data-img="hero-img">Change Photo</button>
+    </div>
+    <div class="hero-photo-caption">
+      <div class="hpc-left">
+        <div class="hpc-name" data-edit contenteditable="false">Karan Sharma</div>
+        <div class="hpc-sub" data-edit contenteditable="false">Politecnico di Milano · Milan, Italy</div>
+      </div>
+      <div class="hpc-badge" data-edit contenteditable="false">Available</div>
+    </div>
+  </div>
+</div>
+
+<div class="stats-strip">
+  <div class="stat-block"><div class="stat-num" data-edit contenteditable="false">6</div><div class="stat-lbl" data-edit contenteditable="false">Strategic projects across consulting, logistics &amp; innovation</div></div>
+  <div class="stat-block"><div class="stat-num" data-edit contenteditable="false">3</div><div class="stat-lbl" data-edit contenteditable="false">Languages — English, Hindi, Italian</div></div>
+  <div class="stat-block"><div class="stat-num" data-edit contenteditable="false">4+</div><div class="stat-lbl" data-edit contenteditable="false">Years of professional experience in logistics &amp; strategy</div></div>
+  <div class="stat-block"><div class="stat-num" data-edit contenteditable="false">69</div><div class="stat-lbl" data-edit contenteditable="false">EU-funded 5G projects analysed across Horizon Europe</div></div>
+</div>
+
+<section id="about">
+  <div class="about-grid">
+    <div>
+      <div class="section-eyebrow">About Me</div>
+      <h2 class="section-title" data-edit contenteditable="false">Strategic thinker with operational roots</h2>
+      <div class="about-text">
+        <p data-edit contenteditable="false">I hold an <strong>MSc in Management Engineering from Politecnico di Milano</strong> — one of Europe's top technical universities — alongside a BTech in Mechanical Engineering. My career spans strategy, business development, logistics and customer-facing roles across India and Italy.</p>
+        <p data-edit contenteditable="false">I've worked with companies like <strong>SAR Transport Systems</strong>, <strong>HV Freight</strong> and <strong>Excel R Logistics</strong>, building real operational credibility before moving into analytical and strategic functions. I also represent <strong>Casasco Nardi</strong> on a commission basis for India–Italy trade sourcing.</p>
+        <p data-edit contenteditable="false">Based in Milan with an <strong>autonomous Italian work permit</strong>, I am actively exploring roles in consulting, procurement, sales, business development and logistics management.</p>
+      </div>
+    </div>
+    <div>
+      <div class="info-list">
+        <div class="info-row"><span class="info-key">Education</span><span class="info-val" data-edit contenteditable="false">MSc Management Engineering — Politecnico di Milano</span></div>
+        <div class="info-row"><span class="info-key">Background</span><span class="info-val" data-edit contenteditable="false">BTech Mechanical Engineering</span></div>
+        <div class="info-row"><span class="info-key">Location</span><span class="info-val" data-edit contenteditable="false">Milan, Italy</span></div>
+        <div class="info-row"><span class="info-key">Work Permit</span><span class="info-val" data-edit contenteditable="false">Autonomous — Italy (no sponsorship needed)</span></div>
+        <div class="info-row"><span class="info-key">Sectors</span><span class="info-val" data-edit contenteditable="false">Logistics · Consulting · FMCG · Innovation</span></div>
+        <div class="info-row"><span class="info-key">Focus</span><span class="info-val" data-edit contenteditable="false">India–Italy Business Corridor</span></div>
+        <div class="info-row"><span class="info-key">Status</span><span class="info-val" data-edit contenteditable="false">Actively seeking opportunities in Milan</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="projects-intro-row">
+    <div>
+      <div class="section-eyebrow">Selected Work</div>
+      <h2 class="section-title" data-edit contenteditable="false">Academic &amp; Strategic Projects</h2>
+    </div>
+    <p class="section-sub" data-edit contenteditable="false">Six end-to-end projects spanning market strategy, product innovation, agile design and academic research — all completed at Politecnico di Milano.</p>
+  </div>
+  <div class="projects-grid" id="projects-grid">
+
+    <!-- P1: L'Oréal WIDE -->
+    <div class="project-card wide fade-up">
+      <button class="delete-card" onclick="deleteCard(this)">Remove</button>
+      <div class="project-img" style="position:relative;">
+        <img data-img-id="p1" src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=800&q=80&fit=crop" alt="L'Oréal NAILED Project">
+        <div class="project-img-overlay"><div class="project-tag" data-edit contenteditable="false">Strategy &amp; Marketing</div></div>
+        <button class="img-edit-btn" data-img="p1">Change Image</button>
+      </div>
+      <div class="project-body">
+        <div class="project-client" data-edit contenteditable="false">L'Oréal Professionnel · Brandstorm 2022</div>
+        <h3 class="project-title" data-edit contenteditable="false">NAILED — AI Nail Art Device &amp; Designer Marketplace</h3>
+        <p class="project-desc" data-edit contenteditable="false">Designed a full market entry strategy for L'Oréal's Brandstorm Challenge. Proposed "NAILED" — an AI-powered nail printing device with a freemium designer marketplace — to capture the $10.77Bn nail polish market growing at 9.5% CAGR.</p>
+        <div class="project-outcomes">
+          <div class="outcome"><div class="outcome-dot"></div><span data-edit contenteditable="false">Full competitor analysis: Estée Lauder, P&G, Avon, Revlon, Coty — benchmarked across brand portfolio, valuation and strategy</span></div>
+          <div class="outcome"><div class="outcome-dot"></div><span data-edit contenteditable="false">Porter's Five Forces, Value Chain and SWOT/STEEP frameworks applied to global cosmetics landscape</span></div>
+          <div class="outcome"><div class="outcome-dot"></div><span data-edit contenteditable="false">4-segment market model using VALS psychographics; Segments B and C identified as primary targets</span></div>
+          <div class="outcome"><div class="outcome-dot"></div><span data-edit contenteditable="false">Business Model Canvas and 5-year roadmap with $250–$300 pricing strategy</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P2: Schindler — logo/brand image -->
+    <div class="project-card fade-up">
+      <button class="delete-card" onclick="deleteCard(this)">Remove</button>
+      <div class="project-img" style="position:relative;background:#1a1a2e;">
+        <img data-img-id="p2" src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Schindler_Group_logo.svg/1200px-Schindler_Group_logo.svg.png" alt="Schindler Group" style="width:100%;height:100%;object-fit:contain;padding:2rem;filter:brightness(0) invert(1);transition:transform 0.5s;">
+        <div class="project-img-overlay"><div class="project-tag" data-edit contenteditable="false">Leadership &amp; Innovation</div></div>
+        <button class="img-edit-btn" data-img="p2">Change Image</button>
+      </div>
+      <div class="project-body">
+        <div class="project-client" data-edit contenteditable="false">Schindler Group</div>
+        <h3 class="project-title" data-edit contenteditable="false">Smart Mirror Elevator — AI Fashion Recommender</h3>
+        <p class="project-desc" data-edit contenteditable="false">Developed an innovation concept for Schindler introducing an AI smart mirror inside elevators — using computer vision to analyse body type and deliver personalised outfit recommendations, turning a commute into a retail moment.</p>
+        <div class="project-outcomes">
+          <div class="outcome"><div class="outcome-dot"></div><span data-edit contenteditable="false">Identified whitespace at the intersection of fashion tech and vertical transport infrastructure</span></div>
+          <div class="outcome"><div class="outcome-dot"></div><span data-edit contenteditable="false">Defined user journey from 10-second body scan to instant outfit suggestion</span></div>
+          <div class="outcome"><div class="outcome-dot"></div><span data-edit contenteditable="false">Proposed B2B2C monetisation via fashion partnerships and anonymised data licensing</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P3: Leroy Merlin — logo/brand image -->
+    <div class="project-card fade-up">
+      <button class="delete-card" onclick="deleteCard(this)">Remove</button>
+      <div class="project-img" style="position:relative;background:#007a4d;">
+        <img data-img-id="p3" src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Logo_leroy_merlin.svg/1280px-Logo_leroy_merlin.svg.png" alt="Leroy Merlin" style="width:100%;height:100%;object-fit:contain;padding:2.5rem;filter:brightness(0) invert(1);transition:transform 0.5s;">
+        <div class="project-img-overlay"><div class="project-tag" data-edit contenteditable="false">Agile Innovation</div></div>
+        <button class="img-edit-btn" data-img="p3">Change Image</button>
+      </div>
+      <div class="project-body">
+        <div class="project-client" data-edit contenteditable="false">Leroy Merlin · Design Sprint 2022/23</div>
+        <h3 class="project-title" data-edit contenteditable="false">Drive-Through Pickup Center — Redefining Order Collection</h3>
+        <p class="project-desc" data-edit contenteditable="false">Applied Google Design Sprint methodology across a 5-day sprint to solve Leroy Merlin's last-mile collection problem. Designed a drive-through pickup concept with QR-code identification and time-slot booking — validated with real users.</p>
+        <div class="project-outcomes">
+          <div class="outcome"><div class="outcome-dot"></div><span data-edit contenteditable="false">3 customer interviews surfacing core pain points: queues, false ETAs, missed deliveries</span></div>
+          <div class="outcome"><div class="outcome-dot"></div><span data-edit contenteditable="false">7-step customer journey from order placement to contactless pickup prototyped and tested</span></div>
+          <div class="outcome"><div class="outcome-dot"></div><span data-edit contenteditable="false">90% prototype approval on app UX; 70% approval on physical pickup center concept</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P4: Pentland WIDE -->
+    <div class="project-card wide fade-up">
+      <button class="delete-card" onclick="deleteCard(this)">Remove</button>
+      <div class="project-img" style="position:relative;">
+        <img data-img-id="p4" src="https://images.unsplash.com/photo-1560179707-f14e90ef3623?w=800&q=80&fit=crop" alt="Pentland Group">
+        <div class="project-img-overlay"><div class="project-tag" data-edit contenteditable="false">Family Business &amp; Strategy</div></div>
+        <button class="img-edit-btn" data-img="p4">Change Image</button>
+      </div>
+      <div class="project-body">
+        <div class="project-client" data-edit contenteditable="false">Pentland Group · Case Study</div>
+        <h3 class="project-title" data-edit contenteditable="false">Governance Evolution — A Family of Brands</h3>
+        <p class="project-desc" data-edit contenteditable="false">Led the Innovation workstream in a deep case study of Pentland Group's family-owned multi-brand corporate governance. Analysed structural risks and proposed a phased 10-year transformation agenda spanning professionalisation, family office creation and innovation department launch.</p>
+        <div class="project-outcomes">
+          <div class="outcome"><div class="outcome-dot"></div><span data-edit contenteditable="false">Diagnosed governance risks: negligence of external talent, excessive family involvement, lack of stated strategy</span></div>
+          <div class="outcome"><div class="outcome-dot"></div><span data-edit contenteditable="false">Evaluated three alternatives — Family Office, Innovation Department, External Professionalisation</span></div>
+          <div class="outcome"><div class="outcome-dot"></div><span data-edit contenteditable="false">Recommended phased roadmap: Professionalisation (Year 1) → Family Office (Year 5) → Innovation Department (Years 7–10)</span></div>
+          <div class="outcome"><div class="outcome-dot"></div><span data-edit contenteditable="false">KPI framework built across Time, Money, Risk and Family Constraint dimensions</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P5: Logistics experience -->
+    <div class="project-card fade-up">
+      <button class="delete-card" onclick="deleteCard(this)">Remove</button>
+      <div class="project-img" style="position:relative;">
+        <img data-img-id="p5" src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=700&q=80&fit=crop" alt="Logistics Experience">
+        <div class="project-img-overlay"><div class="project-tag" data-edit contenteditable="false">Professional Experience</div></div>
+        <button class="img-edit-btn" data-img="p5">Change Image</button>
+      </div>
+      <div class="project-body">
+        <div class="project-client" data-edit contenteditable="false">SAR Transport · HV Freight · Excel R Logistics</div>
+        <h3 class="project-title" data-edit contenteditable="false">Strategy, BD &amp; Operations Across Logistics</h3>
+        <p class="project-desc" data-edit contenteditable="false">Accumulated hands-on experience across the full logistics value chain — from market entry strategy to process mapping and operational improvement — across three companies in India and Europe.</p>
+        <div class="project-outcomes">
+          <div class="outcome"><div class="outcome-dot"></div><span data-edit contenteditable="false">Strategy and Business Development Analyst — SAR Transport Systems</span></div>
+          <div class="outcome"><div class="outcome-dot"></div><span data-edit contenteditable="false">Business and Process Analyst — HV Freight</span></div>
+          <div class="outcome"><div class="outcome-dot"></div><span data-edit contenteditable="false">Operations and Process Improvement Associate — Excel R Logistics</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P6: India-Italy -->
+    <div class="project-card fade-up">
+      <button class="delete-card" onclick="deleteCard(this)">Remove</button>
+      <div class="project-img" style="position:relative;">
+        <img data-img-id="p6" src="https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=700&q=80&fit=crop" alt="India Italy Trade">
+        <div class="project-img-overlay"><div class="project-tag" data-edit contenteditable="false">Trade &amp; BD</div></div>
+        <button class="img-edit-btn" data-img="p6">Change Image</button>
+      </div>
+      <div class="project-body">
+        <div class="project-client" data-edit contenteditable="false">Casasco Nardi · India–Italy Corridor</div>
+        <h3 class="project-title" data-edit contenteditable="false">India–Italy Trade Development &amp; Sourcing</h3>
+        <p class="project-desc" data-edit contenteditable="false">Commission-based agency role supporting Casasco Nardi in developing India–Italy trade flows — leveraging bilingual capabilities, import/export knowledge and an existing network across both markets.</p>
+        <div class="project-outcomes">
+          <div class="outcome"><div class="outcome-dot"></div><span data-edit contenteditable="false">Sourcing and supplier identification across Indian manufacturing verticals</span></div>
+          <div class="outcome"><div class="outcome-dot"></div><span data-edit contenteditable="false">Knowledge of EORI, TARIC, customs brokerage and ATA Carnet processes</span></div>
+          <div class="outcome"><div class="outcome-dot"></div><span data-edit contenteditable="false">Bilingual business development — Italian and English client-facing communications</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="skills">
+  <div class="skills-outer">
+    <div class="skills-intro">
+      <div class="section-eyebrow">Capabilities</div>
+      <h2 class="section-title" data-edit contenteditable="false">What I bring</h2>
+      <p data-edit contenteditable="false">A rare blend of engineering rigour, business strategy and cross-cultural fluency — built across real supply chains, academic research and live client projects.</p>
+      <p data-edit contenteditable="false">Equally comfortable building a financial model, presenting to senior stakeholders, mapping a logistics process or running a design sprint with end users.</p>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-card fade-up"><div class="skill-cat-title" data-edit contenteditable="false">Strategy</div><ul class="skill-list"><li data-edit contenteditable="false">Business Model Canvas</li><li data-edit contenteditable="false">Market Entry Strategy</li><li data-edit contenteditable="false">Competitor Analysis</li><li data-edit contenteditable="false">SWOT / STEEP / Porter</li><li data-edit contenteditable="false">Value Chain Analysis</li><li data-edit contenteditable="false">Corporate Governance</li></ul></div>
+      <div class="skill-card fade-up"><div class="skill-cat-title" data-edit contenteditable="false">Operations</div><ul class="skill-list"><li data-edit contenteditable="false">Supply Chain Management</li><li data-edit contenteditable="false">Logistics &amp; Freight</li><li data-edit contenteditable="false">Process Mapping</li><li data-edit contenteditable="false">KPI Development</li><li data-edit contenteditable="false">Procurement Analysis</li><li data-edit contenteditable="false">Operational Improvement</li></ul></div>
+      <div class="skill-card fade-up"><div class="skill-cat-title" data-edit contenteditable="false">Innovation</div><ul class="skill-list"><li data-edit contenteditable="false">Design Sprint Methodology</li><li data-edit contenteditable="false">Service Design</li><li data-edit contenteditable="false">Customer Journey Mapping</li><li data-edit contenteditable="false">Agile Project Management</li><li data-edit contenteditable="false">User Research</li><li data-edit contenteditable="false">Prototyping</li></ul></div>
+      <div class="skill-card fade-up"><div class="skill-cat-title" data-edit contenteditable="false">Marketing</div><ul class="skill-list"><li data-edit contenteditable="false">Market Segmentation</li><li data-edit contenteditable="false">Targeting &amp; Positioning</li><li data-edit contenteditable="false">VALS Psychographics</li><li data-edit contenteditable="false">Product Launch Strategy</li><li data-edit contenteditable="false">Go-to-Market Planning</li><li data-edit contenteditable="false">Pricing Strategy</li></ul></div>
+      <div class="skill-card fade-up"><div class="skill-cat-title" data-edit contenteditable="false">Research</div><ul class="skill-list"><li data-edit contenteditable="false">Systematic Literature Review</li><li data-edit contenteditable="false">Academic Research</li><li data-edit contenteditable="false">Case Study Analysis</li><li data-edit contenteditable="false">Data Synthesis</li><li data-edit contenteditable="false">Technical Writing</li><li data-edit contenteditable="false">Gap Analysis</li></ul></div>
+      <div class="skill-card fade-up"><div class="skill-cat-title" data-edit contenteditable="false">Tools</div><ul class="skill-list"><li data-edit contenteditable="false">MS Office Suite</li><li data-edit contenteditable="false">PowerPoint / Excel</li><li data-edit contenteditable="false">Canva / Figma</li><li data-edit contenteditable="false">CRM Tools</li><li data-edit contenteditable="false">PEST / Porter's Five Forces</li><li data-edit contenteditable="false">Italian &amp; English Comms</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- THESIS — Updated to 5G thesis -->
+<section id="thesis">
+  <div class="thesis-grid">
+    <div class="thesis-img-wrap fade-up" style="position:relative;">
+      <img class="thesis-img" data-img-id="thesis-img" src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80&fit=crop" alt="5G Enhanced Industries Research">
+      <div class="thesis-badge" data-edit contenteditable="false">69<span>EU Projects Analysed</span></div>
+      <button class="img-edit-btn" data-img="thesis-img" style="bottom:2.5rem;">Change Image</button>
+    </div>
+    <div class="fade-up">
+      <div class="section-eyebrow">Master's Thesis</div>
+      <h2 class="section-title" data-edit contenteditable="false">Enhanced Industries: A Comprehensive Analysis of Opportunities Enabled by 5G</h2>
+      <div class="thesis-content">
+        <p data-edit contenteditable="false">My final thesis examined the business and industrial opportunities unlocked by 5G technology — analysing enterprise potential across telecom, healthcare, manufacturing, energy and public transport, using PEST analysis and Porter's Five Forces.</p>
+        <p data-edit contenteditable="false">Conducted a data census of the Horizon Europe (2021–2027) programme, identifying 4 specific calls and 69 funded 5G projects. Mapped country participation, ancillary technologies, types of beneficiaries and EU contribution levels across a €95.5Bn programme. Evaluated substitute technologies including WiFi 6, Fiber Optics, Satellite Internet and Li-Fi.</p>
+      </div>
+      <div class="thesis-sectors">
+        <div class="sector-chip" data-edit contenteditable="false">5G &amp; Telecoms</div>
+        <div class="sector-chip" data-edit contenteditable="false">Horizon Europe</div>
+        <div class="sector-chip" data-edit contenteditable="false">PEST Analysis</div>
+        <div class="sector-chip" data-edit contenteditable="false">Industry 4.0</div>
+        <div class="sector-chip" data-edit contenteditable="false">Strategy</div>
+      </div>
+      <div class="thesis-meta">
+        <div class="tmeta"><span class="tmeta-label">Institution</span><span class="tmeta-value" data-edit contenteditable="false">Politecnico di Milano</span></div>
+        <div class="tmeta"><span class="tmeta-label">Advisor</span><span class="tmeta-value" data-edit contenteditable="false">Prof. Giovanni Miragliotta</span></div>
+        <div class="tmeta"><span class="tmeta-label">Year</span><span class="tmeta-value" data-edit contenteditable="false">2022–2023</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="languages">
+  <div class="section-eyebrow">Languages</div>
+  <div class="lang-row">
+    <div class="lang-item"><div class="lang-flag">🇬🇧</div><div class="lang-name" data-edit contenteditable="false">English</div><div class="lang-level" data-edit contenteditable="false">C1/C2 — Proficient</div></div>
+    <div class="lang-item"><div class="lang-flag">🇮🇳</div><div class="lang-name" data-edit contenteditable="false">Hindi</div><div class="lang-level" data-edit contenteditable="false">Native Speaker</div></div>
+    <div class="lang-item"><div class="lang-flag">🇮🇹</div><div class="lang-name" data-edit contenteditable="false">Italian</div><div class="lang-level" data-edit contenteditable="false">B1 — Actively Improving</div></div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="section-eyebrow">Let's Connect</div>
+  <h2 class="section-title" data-edit contenteditable="false">Open to opportunities<br>across Milan &amp; beyond</h2>
+  <p class="section-sub" data-edit contenteditable="false">I'm actively exploring roles in consulting, procurement, sales, business development and logistics. Autonomous work permit held — no sponsorship needed.</p>
+  <div class="contact-grid">
+    <a href="mailto:karan.sharma@mail.polimi.it" class="contact-card">
+      <span class="cc-label">Email</span>
+      <span class="cc-value" data-edit contenteditable="false">karan.sharma@mail.polimi.it</span>
+    </a>
+    <a href="https://www.linkedin.com/in/karan-sharma" class="contact-card" target="_blank" rel="noopener">
+      <span class="cc-label">LinkedIn</span>
+      <span class="cc-value" data-edit contenteditable="false">linkedin.com/in/karan-sharma</span>
+    </a>
+    <div class="contact-card">
+      <span class="cc-label">Location</span>
+      <span class="cc-value" data-edit contenteditable="false">Milan, Italy</span>
+    </div>
+    <div class="contact-card">
+      <span class="cc-label">Work Permit</span>
+      <span class="cc-value" data-edit contenteditable="false">Autonomous — Italy</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p data-edit contenteditable="false">© 2025 Karan Sharma</p>
+  <div class="footer-logo">KS</div>
+  <p data-edit contenteditable="false">MSc Management Engineering · Politecnico di Milano</p>
+</footer>
+
+<script>
+const STORAGE_KEY = 'ks-portfolio-v2';
+let editMode = false;
+let currentImgTarget = null;
+
+function saveStatus(msg){
+  const s = document.getElementById('save-status');
+  s.textContent = msg||'Changes saved';
+  s.classList.add('show');
+  setTimeout(()=>s.classList.remove('show'),2200);
+}
+
+async function saveToStorage(){
+  const data={};
+  document.querySelectorAll('[data-edit]').forEach((el,i)=>{
+    const key=el.getAttribute('data-edit-key')||('el-'+i);
+    el.setAttribute('data-edit-key',key);
+    data[key]=el.innerHTML;
+  });
+  document.querySelectorAll('[data-img-id]').forEach(img=>{
+    data['img-'+img.getAttribute('data-img-id')]=img.src;
+  });
+  try{await window.storage.set(STORAGE_KEY,JSON.stringify(data));saveStatus('Changes saved');}
+  catch(e){saveStatus('Save failed — use Export HTML to keep changes');}
+}
+
+async function loadFromStorage(){
+  try{
+    const result=await window.storage.get(STORAGE_KEY);
+    if(!result)return;
+    const data=JSON.parse(result.value);
+    document.querySelectorAll('[data-edit]').forEach((el,i)=>{
+      const key=el.getAttribute('data-edit-key')||('el-'+i);
+      el.setAttribute('data-edit-key',key);
+      if(data[key]!==undefined)el.innerHTML=data[key];
+    });
+    document.querySelectorAll('[data-img-id]').forEach(img=>{
+      const k='img-'+img.getAttribute('data-img-id');
+      if(data[k])img.src=data[k];
+    });
+  }catch(e){}
+}
+
+function toggleEdit(){
+  editMode=!editMode;
+  const btn=document.getElementById('toggle-edit');
+  const hint=document.getElementById('edit-hint');
+  if(editMode){
+    document.body.classList.add('editing');
+    document.querySelectorAll('[data-edit]').forEach(el=>el.setAttribute('contenteditable','true'));
+    btn.textContent='Preview';btn.classList.add('primary');
+    hint.textContent='Click any text to edit it directly';
+  }else{
+    document.body.classList.remove('editing');
+    document.querySelectorAll('[data-edit]').forEach(el=>el.setAttribute('contenteditable','false'));
+    btn.textContent='Edit Mode';btn.classList.remove('primary');
+    hint.textContent='Click "Edit Mode" to start editing';
+  }
+}
+
+function deleteCard(btn){
+  if(confirm('Remove this project card?'))btn.closest('.project-card').remove();
+}
+
+function exportHTML(){
+  const clone=document.documentElement.cloneNode(true);
+  ['#edit-bar','#save-status','#url-modal'].forEach(sel=>{const el=clone.querySelector(sel);if(el)el.remove();});
+  clone.querySelectorAll('.delete-card,.img-edit-btn').forEach(b=>b.remove());
+  clone.querySelectorAll('[contenteditable]').forEach(el=>el.removeAttribute('contenteditable'));
+  clone.querySelectorAll('[data-edit],[data-edit-key]').forEach(el=>{el.removeAttribute('data-edit');el.removeAttribute('data-edit-key');});
+  const navEl=clone.querySelector('nav');if(navEl)navEl.style.top='0';
+  const heroEl=clone.querySelector('.hero');if(heroEl)heroEl.style.paddingTop='8rem';
+  const html='<!DOCTYPE html>\n'+clone.outerHTML;
+  const blob=new Blob([html],{type:'text/html'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='karan-sharma-portfolio.html';a.click();URL.revokeObjectURL(a.href);
+}
+
+document.getElementById('toggle-edit').addEventListener('click',toggleEdit);
+document.getElementById('save-btn').addEventListener('click',saveToStorage);
+document.getElementById('export-btn').addEventListener('click',exportHTML);
+
+document.addEventListener('click',e=>{
+  const imgBtn=e.target.closest('.img-edit-btn');
+  if(imgBtn&&editMode){
+    currentImgTarget=imgBtn.getAttribute('data-img');
+    const current=document.querySelector('[data-img-id="'+currentImgTarget+'"]');
+    document.getElementById('url-input').value=current?current.src:'';
+    document.getElementById('url-modal').classList.add('open');
+    document.getElementById('url-input').focus();
+  }
+});
+
+document.getElementById('url-cancel').addEventListener('click',()=>{document.getElementById('url-modal').classList.remove('open');currentImgTarget=null;});
+document.getElementById('url-confirm').addEventListener('click',()=>{
+  const url=document.getElementById('url-input').value.trim();
+  if(url&&currentImgTarget){const img=document.querySelector('[data-img-id="'+currentImgTarget+'"]');if(img)img.src=url;}
+  document.getElementById('url-modal').classList.remove('open');currentImgTarget=null;
+});
+document.getElementById('url-input').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('url-confirm').click();if(e.key==='Escape')document.getElementById('url-cancel').click();});
+
+const obs=new IntersectionObserver(entries=>{entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('in'),i*80);obs.unobserve(e.target);}});},{threshold:0.08});
+document.querySelectorAll('.fade-up').forEach(el=>obs.observe(el));
+document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'});}});});
+
+loadFromStorage();
+</script>
+</body>
+</html>
